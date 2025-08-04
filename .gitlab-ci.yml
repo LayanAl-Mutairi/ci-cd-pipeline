@@ -104,16 +104,13 @@ release:
     - docker tag $IMAGE_NAME $REGISTRY:$TAG
     - echo $CI_JOB_TOKEN | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker push $REGISTRY:$TAG
-  only:
-    - tags
 
 deploy:
   stage: deploy
   image: bitnami/kubectl:latest
   script:
     - kubectl apply -f k8s/deployment.yaml
-  only:
-    - tags
+ 
 
 notify_fail:
   stage: notify_fail
