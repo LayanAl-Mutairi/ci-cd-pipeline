@@ -2,9 +2,10 @@ stages:
   - build
   - test
   - performance
-  - tag_release 
+  - tag_release
   - release
-  
+  - deploy
+  - notify_fail
 
 variables:
   IMAGE_NAME: email-validator:1.0
@@ -37,7 +38,7 @@ integration_test:
       docker run --rm -p 5000:5000 $IMAGE_NAME /bin/sh -c "
       python app.py & 
       sleep 5 && 
-      pytest tests/integration/"
+      pytest tests/integration/ --junitxml=tests/integration/report.xml"
   artifacts:
     when: always
     reports:
@@ -56,7 +57,7 @@ uat_test:
       docker run --rm -p 5000:5000 $IMAGE_NAME /bin/sh -c "
       python app.py & 
       sleep 15 && 
-      pytest tests/uat/"
+      pytest tests/uat/ --junitxml=tests/uat/report.xml"
   artifacts:
     when: always
     reports:
@@ -71,6 +72,10 @@ performance_test:
     - unzip gatling-charts-highcharts-bundle-3.9.5-bundle.zip
     - cp gatling/simulations/BasicSimulation.scala gatling-charts-highcharts-bundle-3.9.5/user-files/simulations/
     - echo "1" | ./gatling-charts-highcharts-bundle-3.9.5/bin/gatling.sh -s simulations.BasicSimulation
+  artifacts:
+    paths:
+      - gatling-charts-highcharts-bundle-3.9.5/results/
+    expire_in: 1 week
 
 tag_release:
   stage: tag_release
@@ -89,7 +94,6 @@ tag_release:
     - main
   when: on_success
 
-
 release:
   stage: release
   image: docker:latest
@@ -102,3 +106,32 @@ release:
     - docker push $REGISTRY:$TAG
   only:
     - tags
+
+deploy:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  script:
+    - kubectl apply -f k8s/deployment.yaml
+  only:
+    - tags
+
+notify_fail:
+  stage: notify_fail
+  image: curlimages/curl:latest
+  script:
+    - >
+      curl -X POST https://api.sendgrid.com/v3/mail/send \
+      -H "Authorization: Bearer $SENDGRID_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+            "personalizations": [{"to": [{"email": "manager@example.com"}]}],
+            "from": {"email": "ci-bot@example.com"},
+            "subject": "[CI] Pipeline Failed",
+            "content": [{"type": "text/plain", "value": "Pipeline failed in job '"$CI_JOB_NAME"' on commit '"$CI_COMMIT_SHA"'."}]
+          }'
+  when: on_failure
+  allow_failure: false
+  needs:
+    - integration_test
+    - uat_test
+    - performance_test
