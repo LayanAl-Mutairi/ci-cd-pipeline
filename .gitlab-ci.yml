@@ -124,8 +124,8 @@ notify_fail:
       -H "Authorization: Bearer $SENDGRID_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{
-            "personalizations": [{"to": [{"email": "manager@example.com"}]}],
-            "from": {"email": "ci-bot@example.com"},
+            "personalizations": [{"to": [{"email": "layanh.mutairi@gmail.com"}]}],
+            "from": {"email": "layan468n@gmail.com},
             "subject": "[CI] Pipeline Failed",
             "content": [{"type": "text/plain", "value": "Pipeline failed in job '"$CI_JOB_NAME"' on commit '"$CI_COMMIT_SHA"'."}]
           }'
