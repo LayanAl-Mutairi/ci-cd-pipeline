@@ -75,7 +75,7 @@ performance_test:
   artifacts:
     paths:
       - gatling-charts-highcharts-bundle-3.9.5/results/
-    expire_in: 1 week
+   
 
 tag_release:
   stage: tag_release
