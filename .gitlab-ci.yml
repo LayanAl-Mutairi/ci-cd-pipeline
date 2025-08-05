@@ -51,8 +51,9 @@ uat_test:
   services:
     - docker:dind
   needs:
-  - job: integration_test
+  - job: build
     artifacts: true
+  - job: integration_test
   script:
     - docker load -i docker-image.tar
     - >
