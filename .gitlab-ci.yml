@@ -30,8 +30,9 @@ integration_test:
   image: docker:latest
   services:
     - docker:dind
-  dependencies:
-    - build
+  needs:
+    - job: build
+      artifacts: true
   script:
     - docker load -i docker-image.tar
     - >
@@ -49,8 +50,9 @@ uat_test:
   image: docker:latest
   services:
     - docker:dind
-  dependencies:
-    - build
+  needs:
+  - job: build
+    artifacts: true
   script:
     - docker load -i docker-image.tar
     - >
@@ -111,8 +113,10 @@ release:
     - docker tag $IMAGE_NAME $REGISTRY:$TAG
     - echo $CI_JOB_TOKEN | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker push $REGISTRY:$TAG
-  needs:
-    - job:  tag_release
+needs:
+    - job: tag_release
+      artifacts: true
+    - job: build
       artifacts: true
 
 deploy:
