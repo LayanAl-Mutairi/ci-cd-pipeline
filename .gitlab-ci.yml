@@ -52,6 +52,7 @@ uat_test:
     - docker:dind
   needs:
   - job: integration_test
+    artifacts: true
   script:
     - docker load -i docker-image.tar
     - >
@@ -123,10 +124,6 @@ deploy:
 notify_fail:
   stage: notify_fail
   image: curlimages/curl:latest
-  needs:
-    - job: integration_test
-    - job: uat_test
-    - job: performance_test
   script:
     - >
       curl -X POST https://api.sendgrid.com/v3/mail/send \
