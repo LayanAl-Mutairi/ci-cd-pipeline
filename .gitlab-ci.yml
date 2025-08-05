@@ -32,6 +32,7 @@ integration_test:
     - docker:dind
   needs:
     - job: build
+      artifacts: true
   script:
     - docker load -i docker-image.tar
     - >
@@ -100,8 +101,10 @@ release:
   services:
     - docker:dind
   needs:
-    - tag_release
-    - build
+    - job: tag_release
+    - job: build
+      artifacts: true
+
   script:
     - docker load -i docker-image.tar
     - docker tag $IMAGE_NAME $REGISTRY:$TAG
@@ -120,6 +123,10 @@ deploy:
 notify_fail:
   stage: notify_fail
   image: curlimages/curl:latest
+  needs:
+    - job: integration_test
+    - job: uat_test
+    - job: performance_test
   script:
     - >
       curl -X POST https://api.sendgrid.com/v3/mail/send \
