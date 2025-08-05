@@ -93,6 +93,13 @@ tag_release:
   only:
     - main
   when: on_success
+  needs:
+    - job: integration_test
+      artifacts: true
+    - job: uat_test
+      artifacts: true
+    - job: performance_test
+      artifacts: true
 
 release:
   stage: release
@@ -104,13 +111,18 @@ release:
     - docker tag $IMAGE_NAME $REGISTRY:$TAG
     - echo $CI_JOB_TOKEN | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker push $REGISTRY:$TAG
+  needs:
+    - job:  tag_release
+      artifacts: true
 
 deploy:
   stage: deploy
   image: bitnami/kubectl:latest
   script:
     - kubectl apply -f k8s/deployment.yaml
- 
+  needs:
+    - job: release
+      artifacts: true
 
 notify_fail:
   stage: notify_fail
@@ -122,7 +134,7 @@ notify_fail:
       -H "Content-Type: application/json" \
       -d '{
             "personalizations": [{"to": [{"email": "layanh.mutairi@gmail.com"}]}],
-            "from": {"email": "layan468n@gmail.com},
+            "from": {"email": "layan468n@gmail.com"},
             "subject": "[CI] Pipeline Failed",
             "content": [{"type": "text/plain", "value": "Pipeline failed in job '"$CI_JOB_NAME"' on commit '"$CI_COMMIT_SHA"'."}]
           }'
