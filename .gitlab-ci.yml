@@ -32,7 +32,6 @@ integration_test:
     - docker:dind
   needs:
     - job: build
-      artifacts: true
   script:
     - docker load -i docker-image.tar
     - >
@@ -51,8 +50,7 @@ uat_test:
   services:
     - docker:dind
   needs:
-  - job: build
-    artifacts: true
+  - job: integration_test
   script:
     - docker load -i docker-image.tar
     - >
@@ -68,6 +66,8 @@ uat_test:
 performance_test:
   stage: performance
   image: openjdk:11
+  needs:
+    - uat_test
   script:
     - apt-get update && apt-get install -y wget unzip curl
     - wget https://repo1.maven.org/maven2/io/gatling/highcharts/gatling-charts-highcharts-bundle/3.9.5/gatling-charts-highcharts-bundle-3.9.5-bundle.zip
@@ -81,9 +81,7 @@ performance_test:
 
 tag_release:
   stage: tag_release
-  dependencies:
-    - integration_test
-    - uat_test
+  needs:
     - performance_test
   script:
     - git config --global user.email "ci-bot@example.com"
@@ -95,38 +93,29 @@ tag_release:
   only:
     - main
   when: on_success
-  needs:
-    - job: integration_test
-      artifacts: true
-    - job: uat_test
-      artifacts: true
-    - job: performance_test
-      artifacts: true
 
 release:
   stage: release
   image: docker:latest
   services:
     - docker:dind
+  needs:
+    - tag_release
+    - build
   script:
     - docker load -i docker-image.tar
     - docker tag $IMAGE_NAME $REGISTRY:$TAG
     - echo $CI_JOB_TOKEN | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker push $REGISTRY:$TAG
-  needs:
-    - job: tag_release
-      artifacts: true
-    - job: build
-      artifacts: true
+
 
 deploy:
   stage: deploy
   image: bitnami/kubectl:latest
+  needs:
+    - release
   script:
     - kubectl apply -f k8s/deployment.yaml
-  needs:
-    - job: release
-      artifacts: true
 
 notify_fail:
   stage: notify_fail
@@ -144,7 +133,4 @@ notify_fail:
           }'
   when: on_failure
   allow_failure: false
-  needs:
-    - integration_test
-    - uat_test
-    - performance_test
+ 
