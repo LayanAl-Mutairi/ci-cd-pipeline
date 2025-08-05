@@ -113,7 +113,7 @@ release:
     - docker tag $IMAGE_NAME $REGISTRY:$TAG
     - echo $CI_JOB_TOKEN | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker push $REGISTRY:$TAG
-needs:
+  needs:
     - job: tag_release
       artifacts: true
     - job: build
