@@ -42,9 +42,7 @@ integration_test:
       pytest tests/integration/ --junitxml=tests/integration/report.xml"
   artifacts:
     when: always
-    reports:
-      junit: tests/integration/report.xml
-
+    
 uat_test:
   stage: test
   image: docker:latest
@@ -63,8 +61,7 @@ uat_test:
       pytest tests/uat/ --junitxml=tests/uat/report.xml"
   artifacts:
     when: always
-    reports:
-      junit: tests/uat/report.xml
+   
 
 performance_test:
   stage: performance
@@ -116,7 +113,7 @@ release:
 
 deploy:
   stage: deploy
-  image: bitnami/kubectl:latest
+  image: lachlanevenson/k8s-kubectl:latest
   needs:
     - release
   script:
@@ -125,6 +122,10 @@ deploy:
 notify_fail:
   stage: notify_fail
   image: curlimages/curl:latest
+  needs:
+    - job: integration_test
+    - job: uat_test
+    - job: performance_test
   script:
     - >
       curl -X POST https://api.sendgrid.com/v3/mail/send \
