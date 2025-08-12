@@ -49,6 +49,7 @@ This project implements a complete Docker-based CI/CD pipeline using GitLab CI/C
 
 - Deploys the application to a Kubernetes cluster.
 - Uses `kubectl apply` to apply deployment manifests.
+- This stage is currently commented out and not executed in this pipeline configuration 
 
 ### 8. Notify Fail
 
@@ -80,7 +81,6 @@ This project implements a complete Docker-based CI/CD pipeline using GitLab CI/C
    - Review JUnit test reports for integration and UAT tests.
    - Confirm performance test results artifacts.
    - Ensure Docker images are tagged and pushed.
-   - Confirm deployment on Kubernetes.
 
 5. **In case of failure**, check the email notification sent by the pipeline for details.
 
@@ -92,6 +92,7 @@ This project implements a complete Docker-based CI/CD pipeline using GitLab CI/C
 - Make sure Kubernetes access is properly configured and accessible from the Runner environment.
 - You can customize the Gatling test script to match your expected load scenarios.
 - This pipeline assumes a single Kubernetes deployment manifest; modify as necessary for your environment.
+- Deploy stage requires a fully configured kubernetes cluster and proper access, which is outside the scope of this demonstration. 
 
 ---
 
