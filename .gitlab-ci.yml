@@ -119,9 +119,6 @@ deploy:
   script:
     - echo "$KUBECONFIG_CONTENT" | base64 -d > kubeconfig.yaml
     - export KUBECONFIG=$PWD/kubeconfig.yaml
-    - kubectl version --client
-    - ls -l k8s/
-    - cat k8s/deployment.yaml
     - kubectl apply -f k8s/deployment.yaml
 
 notify_fail:
