@@ -13,7 +13,7 @@ stages:
   - notify_fail
 
 variables:
-  IMAGE_NAME: email-validator:1.0
+  IMAGE_NAME: ci-cd-pipeline:1.0
   REGISTRY: $CI_REGISTRY_IMAGE
   TAG: $CI_COMMIT_SHORT_SHA
 
