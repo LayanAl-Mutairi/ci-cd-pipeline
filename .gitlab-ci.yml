@@ -95,6 +95,10 @@ tag_release:
     - git tag $NEW_TAG
     - git remote set-url origin https://gitlab-ci-token:${GITLAB_TOKEN}@gitlab.com/layan468n/ci-demo.git
     - git push origin $NEW_TAG
+    - echo $NEW_TAG > tag_name.txt 
+  artifacts:
+    paths:
+      - tag_name.txt   
   when: on_success
 
 release:
@@ -104,13 +108,15 @@ release:
     - docker:dind
   needs:
     - job: tag_release
+      artifacts: true
     - job: build
       artifacts: true
   script:
     - docker load -i docker-image.tar
-    - docker tag $IMAGE_NAME $REGISTRY:$TAG
+    - export NEW_TAG=$(cat tag_name.txt) 
+    - docker tag $IMAGE_NAME $REGISTRY:$NEW_TAG
     - echo $CI_JOB_TOKEN | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-    - docker push $REGISTRY:$TAG
+    - docker push $REGISTRY:$NEW_TAG
 
 
 #deploy:
