@@ -4,7 +4,7 @@ stages:
   - performance
   - tag_release
   - release
-  - deploy
+# - deploy
   - notify_fail
 
 variables:
@@ -111,15 +111,15 @@ release:
     - docker push $REGISTRY:$TAG
 
 
-deploy:
-  stage: deploy
-  image: lachlanevenson/k8s-kubectl:latest
-  needs:
-    - release
-  script:
-    - echo "$KUBECONFIG_CONTENT" | base64 -d > kubeconfig.yaml
-    - export KUBECONFIG=$PWD/kubeconfig.yaml
-    - kubectl apply -f k8s/deployment.yaml
+#deploy:
+# stage: deploy
+# image: lachlanevenson/k8s-kubectl:latest
+# needs:
+#   - release
+# script:
+#   - echo "$KUBECONFIG_CONTENT" | base64 -d > kubeconfig.yaml
+#   - export KUBECONFIG=$PWD/kubeconfig.yaml
+#   - kubectl apply -f k8s/deployment.yaml
 
 notify_fail:
   stage: notify_fail
