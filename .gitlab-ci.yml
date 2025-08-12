@@ -99,8 +99,6 @@ release:
   image: docker:latest
   services:
     - docker:dind
-  only:
-    - main
   needs:
     - job: tag_release
     - job: build
@@ -110,6 +108,9 @@ release:
     - docker tag $IMAGE_NAME $REGISTRY:$TAG
     - echo $CI_JOB_TOKEN | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker push $REGISTRY:$TAG
+  only:
+    - main
+
 
 
 #deploy:
@@ -121,6 +122,8 @@ release:
 #   - echo "$KUBECONFIG_CONTENT" | base64 -d > kubeconfig.yaml
 #   - export KUBECONFIG=$PWD/kubeconfig.yaml
 #   - kubectl apply -f k8s/deployment.yaml
+#only:
+#  - main
 
 notify_fail:
   stage: notify_fail
